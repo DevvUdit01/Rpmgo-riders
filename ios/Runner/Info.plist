@@ -70,6 +70,8 @@
 	<string>Rpmgo rider accesses selected contacts only when you choose an emergency contact for SOS.</string>
 	<key>NSLocationWhenInUseUsageDescription</key>
 	<string>Rpmgo rider uses your location while the app is open to show nearby rides, set pickup and drop-off locations, and update active ride status.</string>
+	<key>NSUserTrackingUsageDescription</key>
+	<string>Rpmgo rider uses this to measure which ads brought you to the app and to improve our advertising. Your ride data is not shared.</string>
 	<key>NSPhotoLibraryUsageDescription</key>
 	<string>Rpmgo rider accesses your photos only when you choose an image for your profile or required documents.</string>
 	<key>UIApplicationSceneManifest</key>

@@ -4,6 +4,7 @@ import '../../../app/app.dart';
 import '../../../common/common.dart';
 import 'common/app_notification.dart';
 import 'package:firebase_core/firebase_core.dart';
+import 'common/meta_tracking.dart';
 import 'di/locator.dart' as di;
 import 'firebase_options.dart';
 
@@ -22,4 +23,9 @@ void main() async {
   await initMessaging();
 
   runApp(MyApp());
+
+  // Ask for iOS tracking permission after the first frame, for Meta ad attribution.
+  WidgetsBinding.instance.addPostFrameCallback((_) {
+    requestTracking();
+  });
 }

@@ -1,0 +1,57 @@
+workflows:
+  android-release:
+    name: Android Release (AAB)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      flutter: 3.44.9
+      java: 17
+      groups:
+        # Codemagic > Teams > Global variables and secrets: create group "android_signing" with
+        # CM_KEYSTORE (file), CM_KEYSTORE_PASSWORD, CM_KEY_ALIAS, CM_KEY_PASSWORD
+        - android_signing
+    scripts:
+      - name: Write key.properties
+        script: |
+          echo "$CM_KEYSTORE" | base64 --decode > $CM_BUILD_DIR/upload-keystore.jks
+          cat > android/key.properties <<EOF
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyPassword=$CM_KEY_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          storeFile=$CM_BUILD_DIR/upload-keystore.jks
+          EOF
+      - name: Get packages
+        script: flutter pub get
+      - name: Build AAB
+        script: flutter build appbundle --release
+    artifacts:
+      - build/**/outputs/**/*.aab
+
+  ios-release:
+    name: iOS Release (IPA)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    integrations:
+      # Codemagic > Teams > Integrations: App Store Connect API key, name it "codemagic"
+      app_store_connect: codemagic
+    environment:
+      flutter: 3.44.9
+      xcode: latest
+      cocoapods: default
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.rpmgo.rider
+    scripts:
+      - name: Set up code signing
+        script: xcode-project use-profiles
+      - name: Get packages
+        script: flutter pub get
+      - name: Install pods
+        script: cd ios && pod install
+      - name: Build IPA
+        script: |
+          flutter build ipa --release \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
