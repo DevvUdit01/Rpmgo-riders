@@ -20,6 +20,12 @@ workflows:
           keyAlias=$CM_KEY_ALIAS
           storeFile=$CM_BUILD_DIR/upload-keystore.jks
           EOF
+      - name: Check keystore (fails early with a clear message)
+        script: |
+          test -n "$CM_KEY_ALIAS" || { echo "CM_KEY_ALIAS is empty: add it to group android_signing"; exit 1; }
+          keytool -list -keystore $CM_BUILD_DIR/upload-keystore.jks \
+            -storepass "$CM_KEYSTORE_PASSWORD" -alias "$CM_KEY_ALIAS" \
+            || { echo "Keystore unreadable: CM_KEYSTORE base64, password or alias is wrong"; exit 1; }
       - name: Get packages
         script: flutter pub get
       - name: Build AAB
