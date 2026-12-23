@@ -1,9 +1,9 @@
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 
 import '../../../../common/common.dart';
+import '../../../../common/fcm_token.dart';
 import '../../../../core/network/network.dart';
 
 class AuthApi {
@@ -101,7 +101,7 @@ class AuthApi {
       required bool isOtpLogin,
       required bool isLoginByEmail}) async {
     try {
-      final fcmToken = await FirebaseMessaging.instance.getToken();
+      final fcmToken = await safeFcmToken();
       Response response = await DioProviderImpl().post(
         ApiEndpoints.userLogin,
         body: !isOtpLogin
@@ -140,7 +140,7 @@ class AuthApi {
       required String gender,
       required String profileImage}) async {
     try {
-      final fcmToken = await FirebaseMessaging.instance.getToken();
+      final fcmToken = await safeFcmToken();
       final choosenLanguage =
           await AppSharedPreference.getSelectedLanguageCode();
       final formData = FormData.fromMap({

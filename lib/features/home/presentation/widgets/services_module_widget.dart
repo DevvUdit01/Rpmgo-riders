@@ -52,6 +52,12 @@ class ServicesModuleWidget extends StatelessWidget {
                   return InkWell(
                     onTap: () {
                       debugPrint('Service ID: ${module.id}');
+                      debugPrint(
+                          'Service tap: type=${module.serviceType} transport=${module.transportType} pickupCount=${homeBloc.pickupAddressList.length}');
+                      if (homeBloc.pickupAddressList.isEmpty) {
+                        debugPrint(
+                            'Service tap IGNORED: pickup address list is empty');
+                      }
                       if (homeBloc.pickupAddressList.isNotEmpty) {
                         if (module.serviceType == 'normal') {
                           if (module.transportType == 'delivery') {

@@ -1,5 +1,6 @@
 // ignore_for_file: use_build_context_synchronously, deprecated_member_use
 
+import '../../../common/location_permission.dart';
 import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
@@ -93,7 +94,6 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
   bool isFavoriteTabSelected = true;
   bool isCameraMoveComplete = false;
   bool isMultipleRide = false;
-  Future<LocationPermission>? _locationPermissionRequest;
   bool isLoading = false;
   bool canPop = false;
   bool isSheetAtTop = false;
@@ -851,23 +851,8 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     add(InitScrollPositionEvent());
   }
 
-  Future<LocationPermission> _ensureLocationPermission() async {
-    final permission = await Geolocator.checkPermission();
-    if (permission != LocationPermission.denied) return permission;
-
-    final pendingRequest = _locationPermissionRequest;
-    if (pendingRequest != null) return pendingRequest;
-
-    final request = Geolocator.requestPermission();
-    _locationPermissionRequest = request;
-    try {
-      return await request;
-    } finally {
-      if (identical(_locationPermissionRequest, request)) {
-        _locationPermissionRequest = null;
-      }
-    }
-  }
+  Future<LocationPermission> _ensureLocationPermission() =>
+      ensureLocationPermission();
 
 //  Locations
   Future<void> getLocationPermission(
@@ -989,7 +974,10 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
     UpdateLocationEvent event,
     Emitter<HomeState> emit,
   ) async {
+    debugPrint(
+        'updateLocation: latLng=${event.latLng} fromHome=${event.isFromHomePage} mapType=${event.mapType}');
     if (event.latLng.latitude == 0.0 || event.latLng.longitude == 0.0) {
+      debugPrint('updateLocation: SKIPPED, latLng is 0,0 (no device location)');
       emit(UpdateLocationState());
       return;
     }
@@ -1011,12 +999,15 @@ class HomeBloc extends Bloc<HomeEvent, HomeState> {
         final rawAddress = success.trim();
 
         if (rawAddress.isEmpty) {
+          debugPrint('updateLocation: address lookup returned EMPTY');
           currentLocation = '';
           pickupAddressController.text = '';
           return;
         }
 
         currentLocation = _formatAddress(rawAddress);
+        debugPrint(
+            'updateLocation: address=$currentLocation fromHome=${event.isFromHomePage}');
 
         if (event.isFromHomePage) {
           pickupAddressController.text = currentLocation;

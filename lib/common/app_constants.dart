@@ -19,9 +19,8 @@ class AppConstants {
   static String firebaseProjectId =
       (Platform.isAndroid) ? "rpmgonew" : "ios firebase project id";
 
-  static String mapKey = (Platform.isAndroid)
-      ? 'AIzaSyDV_7fY3Vr6eETT6sgME30qmbH4CcsqqN0'
-      : 'ios map key';
+  // The same Google key serves Android and iOS (restricted by package / bundle id).
+  static String mapKey = 'AIzaSyDV_7fY3Vr6eETT6sgME30qmbH4CcsqqN0';
 
   static const String stripPublishKey = '';
 

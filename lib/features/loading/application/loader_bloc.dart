@@ -1,5 +1,6 @@
 // ignore_for_file: deprecated_member_use
 
+import '../../../common/location_permission.dart';
 import 'dart:async';
 import 'package:bloc/bloc.dart';
 import 'package:flutter/material.dart';
@@ -37,7 +38,7 @@ class LoaderBloc extends Bloc<LoaderEvent, LoaderState> {
   Future<void> googleUpdateUserLocation(
       GoogleUpdateUserLocationEvent event, Emitter<LoaderState> emit) async {
     LocationPermission permission;
-    permission = await Geolocator.requestPermission();
+    permission = await ensureLocationPermission();
     if (permission == LocationPermission.always ||
         permission == LocationPermission.whileInUse) {
       Position position = await Geolocator.getCurrentPosition(

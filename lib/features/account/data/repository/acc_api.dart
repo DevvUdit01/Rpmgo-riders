@@ -2,9 +2,9 @@ import 'dart:convert';
 import 'dart:io';
 
 import 'package:dio/dio.dart';
-import 'package:firebase_messaging/firebase_messaging.dart';
 import 'package:flutter/foundation.dart';
 import 'package:geolocator/geolocator.dart';
+import '../../../../common/fcm_token.dart';
 import '../../../../common/local_data.dart';
 import '../../../../core/network/dio_provider_impl.dart';
 import '../../../../core/network/endpoints.dart';
@@ -242,7 +242,7 @@ class AccApi {
       dynamic fcmToken;
       final token = await AppSharedPreference.getToken();
       if (updateFcmToken != null && updateFcmToken) {
-        fcmToken = await FirebaseMessaging.instance.getToken();
+        fcmToken = await safeFcmToken();
         // fcmToken = (Platform.isAndroid)
         // ? await FirebaseMessaging.instance.getToken()
         // : await FirebaseMessaging.instance.getAPNSToken();
